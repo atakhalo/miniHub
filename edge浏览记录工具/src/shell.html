@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="%%MONTH_LABEL%%的 Microsoft Edge 浏览记录：固定日历按天查看当天时间线，支持连续同标题去重、并列视图及可调的换日与连续间隔。">
+<title>Edge 浏览记录 · %%MONTH_LABEL%%</title>
+<style>%%REPORT_CSS%%</style>
+</head>
+<body>
+<a class="skip-link" href="#timeline">跳到当天时间线</a>
+
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.3A8.1 8.1 0 0 1 9.7 4.4 8.5 8.5 0 1 0 19.6 14.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v4M16 3.5v4M4 10h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4.5-8 4.5-8-4.5L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4 12 8 4.5 8-4.5M4 15.8l8 4.5 8-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="date-dock" id="dateDock">
+  <div class="date-dock__inner container">
+    <div class="cal-zone" id="calZone">
+      <button class="date-dock__toggle" id="dateDockToggle" type="button" aria-expanded="false" aria-controls="datePanel">
+        <span class="dock-brand"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg><span class="dock-brand__text">浏览日历</span></span>
+        <span class="dock-selected"><strong class="dock-date" id="dockDate">—</strong><span class="dock-weekday" id="dockWeekday"></span><span class="dock-meta" id="dockMeta"></span></span>
+        <span class="dock-spacer" aria-hidden="true"></span>
+        <span class="dock-hint" aria-hidden="true"><span class="dock-hint__hover" id="dockHintHover">悬停展开</span><span class="dock-hint__touch" id="dockHintTouch">点击展开</span></span>
+        <span class="dock-caret" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+      </button>
+      <div class="dock-panel" id="datePanel" aria-hidden="true" inert>
+        <div class="cal-head" aria-hidden="true">
+          <span class="cal-head__label">周次</span>
+          <div class="cal-head__days"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+        </div>
+        <div class="cal-weeks" id="calWeeks"></div>
+        <div class="cal-foot">
+          <span class="cal-foot__hint">按周排列 · 点击日期切换 · 相邻同标题仅留首条</span>
+          <span class="cal-foot__legend"><i aria-hidden="true"></i>数字为去重后的访问次数</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-settings" id="dockSettings" role="group" aria-label="时间规则设置">
+      <button class="setting-btn" id="cutoffSettingBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cutoffPopover">
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg><span class="setting-btn__label">每日结束</span><strong id="cutoffSettingValue">04:00</strong>
+      </button>
+      <section class="setting-pop" id="cutoffPopover" aria-hidden="true" aria-labelledby="cutoffPopTitle" inert>
+        <p class="setting-pop__eyebrow">DAY BREAK / 日界线</p>
+        <h2 class="setting-pop__title" id="cutoffPopTitle">每日结束时间</h2>
+        <p class="setting-pop__desc" id="cutoffDesc">在所选时刻<strong>之前</strong>的访问计入前一天，到达该时刻即开启新的一天。</p>
+        <div class="setting-pop__row">
+          <div class="time-field">
+            <label for="cutoffInput">结束时间</label>
+            <input id="cutoffInput" type="time" step="60" value="04:00" inputmode="numeric" aria-describedby="cutoffDesc">
+          </div>
+          <div class="presets" id="cutoffPresets" role="group" aria-label="常用结束时间">
+            <button class="preset" type="button" data-minute="0">自然日 <small>00:00</small></button>
+            <button class="preset" type="button" data-minute="180">03:00</button>
+            <button class="preset" type="button" data-minute="240">04:00</button>
+            <button class="preset" type="button" data-minute="300">05:00</button>
+          </div>
+        </div>
+        <div class="cutoff-examples" aria-label="换日示例">
+          <span class="cutoff-examples__label">同为 <strong>%%MONTH_NUMBER%%月11日</strong> 凌晨</span>
+          <div class="examples">
+            <span class="example-pill"><span class="example-time">01:00</span><span class="example-arrow" aria-hidden="true">→</span><span id="exampleEarly">—</span></span>
+            <span class="example-pill"><span class="example-time">03:00</span><span class="example-arrow" aria-hidden="true">→</span><span id="exampleBoundary">—</span></span>
+          </div>
+          <span class="cutoff-examples__note">计入日期</span>
+        </div>
+      </section>
+
+      <button class="setting-btn" id="gapSettingBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gapPopover">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span class="setting-btn__label">连续间隔</span><strong id="gapSettingValue">30 分钟</strong>
+      </button>
+      <section class="setting-pop" id="gapPopover" aria-hidden="true" aria-labelledby="gapPopTitle" inert>
+        <p class="setting-pop__eyebrow">CONTINUITY / 连续性</p>
+        <h2 class="setting-pop__title" id="gapPopTitle">连续访问间隔</h2>
+        <p class="setting-pop__desc" id="gapDesc">同一网站相邻两次访问的间隔<strong>不超过</strong>此值，就归为同一组，即使中间访问了其他网站。</p>
+        <div class="gap-control">
+          <button class="step-btn" id="gapMinus" type="button" aria-label="减少 5 分钟">−</button>
+          <label class="gap-field" for="gapInput"><input id="gapInput" type="number" min="1" max="720" step="1" value="30" inputmode="numeric" aria-describedby="gapDesc"><span>分钟</span></label>
+          <button class="step-btn" id="gapPlus" type="button" aria-label="增加 5 分钟">+</button>
+        </div>
+        <div class="presets gap-presets" id="gapPresets" role="group" aria-label="常用连续间隔">
+          <button class="preset" type="button" data-gap="15">15 分钟</button>
+          <button class="preset" type="button" data-gap="30">30 分钟</button>
+          <button class="preset" type="button" data-gap="45">45 分钟</button>
+          <button class="preset" type="button" data-gap="60">60 分钟</button>
+        </div>
+        <p class="setting-pop__note">默认半小时（30 分钟）；间隔恰好等于该值时仍归为同一组。</p>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1 class="sr-only">Edge 浏览记录 · %%MONTH_LABEL%%</h1>
+  <div class="container timeline" id="timeline" role="region" aria-label="当天浏览时间线">
+    <noscript><p class="noscript">需要启用 JavaScript 才能显示当天时间线、调整时间规则并重新分组。</p></noscript>
+    <div id="timelineRoot"></div>
+  </div>
+</main>
+
+<div class="sr-only" id="ruleLive" role="status" aria-live="polite"></div>
+<div class="sr-only" id="viewLive" role="status" aria-live="polite"></div>
+
+<script id="history-data" type="application/json">%%REPORT_DATA%%</script>
+<script>%%REPORT_JS%%</script>
+</body>
+</html>
